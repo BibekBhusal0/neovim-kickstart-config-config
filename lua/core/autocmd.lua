@@ -66,7 +66,13 @@ vim.api.nvim_create_autocmd("FileType", {
 -- Lsp progress
 vim.api.nvim_create_autocmd("LspProgress", {
   callback = function(ev)
+    if vim.fn.mode() == "c" then
+      return
+    end
     local value = ev.data.params.value
+    if value.kind == "end" then
+      return
+    end
     vim.api.nvim_echo({ { value.message or "done" } }, false, {
       id = "lsp." .. ev.data.client_id,
       kind = "progress",
