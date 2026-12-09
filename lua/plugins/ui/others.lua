@@ -19,6 +19,6 @@ return {
       vim.opt.cmdheight = 0
     end,
     opts = { native_types = { "-" } },
-    event = "CmdlineEnter",
+    event = "UIEnter",
   },
 }
