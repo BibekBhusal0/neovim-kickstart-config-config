@@ -10,6 +10,8 @@ vim.diagnostic.config {
 }
 
 -- Experimental UI2: floating cmdline and messages
+vim.opt.messagesopt:append "timeout:1000"
+
 require("vim._core.ui2").enable {
   enable = true,
   msg = {
@@ -41,7 +43,7 @@ require("vim._core.ui2").enable {
       wmsg = "msg",
       typed_cmd = "cmd",
     },
-    msg = { height = 0.3, timeout = 1000, max_width = 80, wrap = true },
+    msg = { height = 0.3, max_width = 80, wrap = true },
     pager = { height = 0.5 },
   },
 }
