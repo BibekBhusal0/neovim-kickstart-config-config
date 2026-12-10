@@ -8,6 +8,11 @@ local function clear_search()
   update_gen = update_gen + 1
   vim.cmd "nohlsearch"
   vim.api.nvim_buf_clear_namespace(0, search_ns, 0, -1)
+
+  local multicursor_ns = vim.api.nvim_get_namespaces()["nvim.multicursor"]
+  if multicursor_ns then
+    vim.api.nvim_buf_clear_namespace(0, multicursor_ns, 0, -1)
+  end
 end
 
 local function update_search_count()
