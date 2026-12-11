@@ -221,6 +221,9 @@ local function toggle_bool()
     { "true", "false" },
     { "True", "False" },
     { "TRUE", "FALSE" },
+    { "yes", "no" },
+    { "public", "private" },
+    { "usize", "isize" },
     { "on", "off" },
     { "0", "1" },
   }
