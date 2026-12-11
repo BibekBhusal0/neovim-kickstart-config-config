@@ -1,11 +1,16 @@
 local wrap_keys = require "utils.wrap_keys"
 
-local findInLazy = function()
-  require("fff").find_files { cwd = vim.fs.joinpath(vim.fn.stdpath "data", "lazy") }
-end
-local findInConfig = function()
-  require("fff").find_files { cwd = vim.fn.stdpath "config" }
-end
+vim.api.nvim_create_user_command("FFF", function(o)
+  local cwd = nil
+  if o.args ~= "" then
+    cwd = o.args
+  end
+  require("fff").find_files { cwd = cwd }
+end, { nargs = "*" })
+
+local findInLazy = ":FFF " .. vim.fs.joinpath(vim.fn.stdpath "data", "lazy") .. "<CR>"
+local findInConfig = ":FFF " .. vim.fn.stdpath "config" .. "<CR>"
+
 local findInCurrentBufferDir = function()
   local current_file = vim.api.nvim_buf_get_name(0)
   if current_file == "" then
@@ -65,7 +70,7 @@ return {
     end
   end,
   keys = wrap_keys {
-    { "<Leader>ff", ":lua require('fff').find_files()<CR>", desc = "Find files" },
+    { "<Leader>ff", ":FFF<CR>", desc = "Find files" },
     { "<Leader>fw", ":lua require('fff').live_grep()<Cr>", desc = "Live grep" },
     {
       "<Leader>fG",

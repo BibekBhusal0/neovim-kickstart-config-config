@@ -17,7 +17,7 @@ local header = {
 
 local button_groups = {
   {
-    { "f", "", "Find file", "lua require('fff').find_files()" },
+    { "f", "", "Find file", "FFF" },
     { "r", "", "Recent Files", "Telescope oldfiles" },
     { "e", "󰙅", "File Explorer", "Neotree toggle position=left" },
     { "g", "󰊢", "Git File Changes", "Neotree float git_status" },
