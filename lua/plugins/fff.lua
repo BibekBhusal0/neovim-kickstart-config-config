@@ -6,14 +6,74 @@ vim.api.nvim_create_user_command("FFF", function(o)
     cwd = o.args
   end
   require("fff").find_files { cwd = cwd }
-end, { nargs = "*" })
+end, { nargs = "*", complete = "dir" })
 
-vim.api.nvim_create_user_command("Grep", function()
-  require("fff").live_grep()
-end, {})
+local grep_modes = { "plain", "regex", "fuzzy", "definition_only" }
+
+local function complete_grep(arglead)
+  local key, value = arglead:match "^([^=]+)=(.*)$"
+  if key == "cwd" then
+    return vim.tbl_map(function(path)
+      return "cwd=" .. path
+    end, vim.fn.getcompletion(value, "dir"))
+  end
+  if key ~= "mode" then
+    return {}
+  end
+  return vim.tbl_map(
+    function(mode)
+      return "mode=" .. mode
+    end,
+    vim.tbl_filter(function(mode)
+      return mode:sub(1, #value) == value
+    end, grep_modes)
+  )
+end
+
+-- :Grep [mode=<mode>] [cwd=<dir>] [query...]
+-- Bare words form the query. mode= picks the starting mode; the other
+-- modes stay in the <S-Tab> cycle behind it.
+vim.api.nvim_create_user_command("Grep", function(o)
+  local mode, cwd, query = nil, nil, {}
+  for _, arg in ipairs(o.fargs) do
+    local key, value = arg:match "^([^=]+)=(.*)$"
+    if key == "mode" then
+      mode = value
+    elseif key == "cwd" then
+      cwd = value ~= "" and vim.fn.expand(value) or nil
+    else
+      table.insert(query, arg)
+    end
+  end
+
+  local modes = nil
+  if mode then
+    if not vim.tbl_contains(grep_modes, mode) then
+      -- WARN, not ERROR: an ERROR-level notify inside a user command becomes a hard exception
+      vim.notify(
+        ("Invalid grep mode %q (expected one of: %s)"):format(mode, table.concat(grep_modes, ", ")),
+        vim.log.levels.WARN
+      )
+      return
+    end
+    modes = { mode }
+    for _, m in ipairs(grep_modes) do
+      if m ~= mode then
+        table.insert(modes, m)
+      end
+    end
+  end
+
+  require("fff").live_grep {
+    cwd = cwd,
+    query = #query > 0 and table.concat(query, " ") or nil,
+    grep = modes and { modes = modes } or nil,
+  }
+end, { nargs = "*", complete = complete_grep })
 
 local findInLazy = ":FFF " .. vim.fs.joinpath(vim.fn.stdpath "data", "lazy") .. "<CR>"
 local findInConfig = ":FFF " .. vim.fn.stdpath "config" .. "<CR>"
+local grep_under_cursor = ':lua require("fff").live_grep_under_cursor()<Cr>'
 
 local findInCurrentBufferDir = function()
   local current_file = vim.api.nvim_buf_get_name(0)
@@ -75,17 +135,9 @@ return {
   end,
   keys = wrap_keys {
     { "<Leader>ff", ":FFF<CR>", desc = "Find files" },
-    { "<Leader>fw", ":Grep<Cr>", desc = "Live grep" },
-    {
-      "<Leader>fG",
-      ":lua require('fff').live_grep({grep={modes={'fuzzy','plain'}}})<cr>",
-      desc = "Live grep (fuzzy)",
-    },
-    {
-      "<Leader>fW",
-      ":lua require('fff').live_grep { query = vim.fn.expand '<cword>' }<Cr>",
-      desc = "Find current word",
-    },
+    { "<Leader>fw", ":Grep<CR>", desc = "Live grep" },
+    { "<Leader>fG", ":Grep mode=fuzzy<CR>", desc = "Live grep (fuzzy)" },
+    { "<Leader>fW", grep_under_cursor, desc = "Find current word" },
     { "<Leader>fj", findInCurrentBufferDir, desc = "Find files in current buffer directory" },
     { "<Leader>fC", findInConfig, desc = "Find Files in config directory" },
     { "<Leader>fL", findInLazy, desc = "Find Files in Lazy directory" },
