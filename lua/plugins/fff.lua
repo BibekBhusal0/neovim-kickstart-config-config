@@ -8,6 +8,10 @@ vim.api.nvim_create_user_command("FFF", function(o)
   require("fff").find_files { cwd = cwd }
 end, { nargs = "*" })
 
+vim.api.nvim_create_user_command("Grep", function()
+  require("fff").live_grep()
+end, {})
+
 local findInLazy = ":FFF " .. vim.fs.joinpath(vim.fn.stdpath "data", "lazy") .. "<CR>"
 local findInConfig = ":FFF " .. vim.fn.stdpath "config" .. "<CR>"
 
@@ -71,7 +75,7 @@ return {
   end,
   keys = wrap_keys {
     { "<Leader>ff", ":FFF<CR>", desc = "Find files" },
-    { "<Leader>fw", ":lua require('fff').live_grep()<Cr>", desc = "Live grep" },
+    { "<Leader>fw", ":Grep<Cr>", desc = "Live grep" },
     {
       "<Leader>fG",
       ":lua require('fff').live_grep({grep={modes={'fuzzy','plain'}}})<cr>",
