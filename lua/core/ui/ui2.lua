@@ -37,7 +37,7 @@ require("vim._core.ui2").enable {
       shell_err = "pager",
       shell_out = "pager",
       shell_ret = "msg",
-      undo = "pager",
+      undo = "cmd",
       verbose = "pager",
       wildlist = "cmd",
       wmsg = "msg",
