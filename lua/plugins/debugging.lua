@@ -78,6 +78,7 @@ return {
       "theHamsta/nvim-dap-virtual-text",
       "nvim-neotest/nvim-nio",
       { "mfussenegger/nvim-dap-python", lazy = true },
+      "Weissle/persistent-breakpoints.nvim",
     },
     keys = wrap_keys {
       { "<leader>dc", ":lua require('dap').continue() <CR>", desc = "Debugger Continue" },
@@ -89,6 +90,8 @@ return {
       local mason = vim.fn.stdpath "data" .. "/mason/packages"
       require("dap-python").setup(mason .. "/debugpy/venv/bin/python")
       virtual_text.setup {}
+      -- dap.defaults.lldb.force_external_terminal = true
+      -- dap.defaults.lldb.external_terminal = { command = "ghostty", args = { "-e" } }
 
       dapui.setup {
         icons = { collapsed = "", current_frame = "", expanded = "" },
