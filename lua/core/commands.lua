@@ -10,12 +10,20 @@ function RemoveAllComments(o)
   local tree = parser:parse()[1]
   local root = tree:root()
 
-  local query = vim.treesitter.query.parse(
-    parser:lang(),
-    [[
-    (comment) @comment
-  ]]
-  )
+  -- reuse the language's own textobject query for @comment.outer so node
+  -- names stay correct per-language (rust: line_comment/block_comment,
+  -- c: comment, ...). falls back to a minimal query if none is installed.
+  local ok, query = pcall(vim.treesitter.query.get, parser:lang(), "textobjects")
+  local has_comment_capture = ok and query and vim.tbl_contains(query.captures, "comment.outer")
+  if not has_comment_capture then
+    local ok_fallback, fallback =
+      pcall(vim.treesitter.query.parse, parser:lang(), "(comment) @comment.outer")
+    if not ok_fallback then
+      vim.notify("RemoveComments: no comment query for " .. parser:lang(), vim.log.levels.WARN)
+      return
+    end
+    query = fallback
+  end
 
   local comments = {}
   local range
@@ -27,10 +35,17 @@ function RemoveAllComments(o)
   local start_row = range.start_line - 1
   local end_row = range.end_line - 1
 
-  for _, node in query:iter_captures(root, bufnr) do
-    local node_start_row, node_start_col, node_end_row, node_end_col = node:range()
-    if node_start_row >= start_row and node_end_row <= end_row then
-      table.insert(comments, { node_start_row, node_start_col, node_end_row, node_end_col })
+  local seen = {}
+  for id, node in query:iter_captures(root, bufnr) do
+    -- the textobjects query also captures functions/classes/etc, so only
+    -- keep @comment.outer nodes (and dedupe when both .inner/.outer hit)
+    if query.captures[id] == "comment.outer" then
+      local node_start_row, node_start_col, node_end_row, node_end_col = node:range()
+      local key = table.concat({ node_start_row, node_start_col, node_end_row, node_end_col }, ":")
+      if not seen[key] and node_start_row >= start_row and node_end_row <= end_row then
+        seen[key] = true
+        table.insert(comments, { node_start_row, node_start_col, node_end_row, node_end_col })
+      end
     end
   end
 
