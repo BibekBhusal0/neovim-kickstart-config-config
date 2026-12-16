@@ -24,6 +24,15 @@ vim.api.nvim_create_autocmd("BufReadPost", {
   end,
 })
 
+-- Fall back to # comments when filetype has no commentstring
+vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile", "FileType", "BufEnter" }, {
+  callback = function(args)
+    if vim.bo[args.buf].commentstring == "" then
+      vim.bo[args.buf].commentstring = "# %s"
+    end
+  end,
+})
+
 -- auto resize splits when the terminal's window is resized
 vim.api.nvim_create_autocmd("VimResized", {
   command = "wincmd =",

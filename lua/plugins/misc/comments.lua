@@ -3,38 +3,6 @@ local wrap_keys = require "utils.wrap_keys"
 
 return {
   {
-    "numToStr/Comment.nvim",
-    config = function(_, opts)
-      opts.pre_hook = function(ctx)
-        -- If ts-context-commentstring is already loaded (JS/TS filetypes), delegate to it
-        local tsc = package.loaded["ts_context_commentstring.integrations.comment_nvim"]
-        if tsc then
-          return tsc.create_pre_hook()(ctx)
-        end
-        -- Fall back to # for filetypes with no commentstring set
-        if vim.bo.commentstring == "" then
-          return "# %s"
-        end
-      end
-
-      require("Comment").setup(opts)
-    end,
-    keys = {
-      { "gcc", mode = "n", desc = "Comment toggle current line" },
-      { "gc", mode = { "n", "o", "x" }, desc = "Comment toggle" },
-      { "gbc", mode = "n", desc = "Comment toggle current block" },
-      { "gb", mode = { "n", "o", "x" }, desc = "Comment toggle blockwise" },
-    },
-    opts = {},
-  }, -- Easily comment visual regions/lines
-
-  {
-    "JoosepAlviste/nvim-ts-context-commentstring",
-    ft = { "javascript", "typescript", "javascriptreact", "typescriptreact" },
-    opts = { enable_autocmd = false },
-  },
-
-  {
     "LudoPinelli/comment-box.nvim",
     keys = wrap_keys {
       { "<leader>CB", ":CBlcbox<CR>", desc = "Comment box", mode = { "n", "v" } },
