@@ -96,30 +96,6 @@ local function diagnostics()
   return join(res)
 end
 
-local function codeium_status()
-  if not package.loaded["neocodeium"] then
-    return ""
-  end
-  local ok, neocodeium = pcall(require, "neocodeium")
-  if not ok then
-    return ""
-  end
-
-  local symbols = {
-    status = {
-      [0] = "󰚩 ",
-      [1] = "󱚧 ",
-      [2] = "󱙻 ",
-      [3] = "󱙺 ",
-      [4] = "󱙺 ",
-      [5] = "󱚠 ",
-    },
-    server_status = { [0] = "󰣺 ", [1] = "󰣻 ", [2] = "󰣽 " },
-  }
-  local status, serverStatus = neocodeium.get_status()
-  return symbols.status[status] .. symbols.server_status[serverStatus] .. " | "
-end
-
 local function plugins()
   local ok, lazy = pcall(require, "lazy")
   if not ok then
@@ -181,7 +157,7 @@ function M.statusline()
   local right = {
     wide and macro() or "",
     wide and diagnostics() or "",
-    wrap(codeium_status() .. plugins(), false, "left"),
+    wrap(plugins(), false, "left"),
     wrap(getFileName(), true, "right"),
   }
 

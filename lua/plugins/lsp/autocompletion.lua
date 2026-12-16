@@ -149,7 +149,6 @@ return {
       },
 
       sources = {
-        { name = "codeium" },
         { name = "nvim_lsp" },
         { name = "lazydev", group_index = 0 },
         { name = "luasnip" },
@@ -182,7 +181,6 @@ return {
             buffer = " ",
             path = kind_icons.Folder,
             crates = " ",
-            codeium = require("utils.icons").others.ai .. "  ",
           })[entry.source.name]
           return vim_item
         end,

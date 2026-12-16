@@ -40,7 +40,6 @@ local symbols = {
   Unit = "󰑭",
   Value = "󰎠",
   Variable = "󰆧",
-  codeium = "󰅩",
   ["Version"] = "",
   ["Feature"] = "",
 }
