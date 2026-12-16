@@ -90,6 +90,14 @@ map("<C-x>", "<C-\\><C-N>", "terminal escape terminal mode", "t")
 -- Toggle line wrapping
 map("<leader>lW", ":set wrap!<CR>", "Toggle line wrapping")
 
+local function trim_whitespace()
+  local view = vim.fn.winsaveview()
+  vim.cmd [[keeppatterns %s/\s\+$//e]]
+  vim.fn.winrestview(view)
+end
+
+map("<leader>tw", trim_whitespace, "Trim Whitespace")
+
 -- Alt keys to indent
 map("<A-h>", "<gv", "Indent left", "v")
 map("<A-l>", ">gv", "Indent right", "v")

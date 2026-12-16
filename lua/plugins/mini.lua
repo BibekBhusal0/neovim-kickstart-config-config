@@ -2,13 +2,6 @@ local wrap_keys = require "utils.wrap_keys"
 
 return {
   {
-    "nvim-mini/mini.trailspace",
-    keys = wrap_keys {
-      { "<leader>tw", ':lua require("mini.trailspace").trim() <CR>', desc = "Trim Whitespace" },
-    },
-  }, -- Simple ways to trail whitespace useful when formatter is not working
-
-  {
     "nvim-mini/mini.operators",
     keys = {
       { "ge", mode = { "n", "o", "x" }, desc = "Mini Evaluate" },
