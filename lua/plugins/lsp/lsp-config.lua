@@ -32,10 +32,7 @@ return {
           map("<leader>lw", ":Telescope lsp_dynamic_workspace_symbols<CR>", "LSP Workspace Symbols")
 
           map("<leader>ln", vim.lsp.buf.rename, "Lsp Rename variable")
-          map("<leader>ca", function()
-            require "telescope"
-            vim.lsp.buf.code_action()
-          end, "LSP code action", { "n", "x" })
+          map("<leader>ca", vim.lsp.buf.code_action, "LSP code action", { "n", "x" })
 
           map("<leader>lD", vim.lsp.buf.declaration, "LSP goto Declaration")
           vim.lsp.util.open_floating_preview = (function(orig)
